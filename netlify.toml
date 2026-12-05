@@ -11,3 +11,15 @@
   from = "/api/logo"
   to = "/.netlify/functions/logo"
   status = 200
+
+# Security headers for every page.
+# CSP: scripts only from this site; the font stylesheet/files from jsdelivr; team logos from any https host;
+# data requests only to this site. 'unsafe-inline' styles are needed for the per-team color attributes (style="--color:…").
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' https://cdn.jsdelivr.net 'unsafe-inline'; font-src https://cdn.jsdelivr.net; img-src 'self' https: data:; connect-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
