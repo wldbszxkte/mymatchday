@@ -4,19 +4,31 @@
 // after every file has loaded, so functions from the later files can be used freely.
 
 // ── Teams ──────────────────────────────────────────────────────────
+// SINGLE SOURCE OF TRUTH for the screen. To swap a team, edit (or replace) one entry here and drop its
+// logo in dist/logos/<id>.png. For a LoL team you must ALSO update LOL_TEAMS in sources.mjs (the server
+// needs the team's lolesports ID) — those are the only two places a swap touches.
+//   id    : internal key; the logo is /logos/<id>.png (f1 uses .svg)
+//   feed  : which data source this team comes from — daegu | barca | lotte | lol | vlr | f1
+//   alias : matches our team inside a match's participant names (to find our side / win-loss). omit for f1.
 const teams = [
-  {id: 'daegu', name: '대구 FC', short: '대구', sport: '축구 · K리그', color: '#58a8db', source: 'https://www.kleague.com/schedule.do?leagueId=2'},
-  {id: 'barca', name: 'FC 바르셀로나', short: '바르사', sport: '축구 · 라리가 / UCL', color: '#aa508d', source: 'https://www.fcbarcelona.com/en/futbol/primer-equipo/calendario'},
-  {id: 'lotte', name: '롯데 자이언츠', short: '롯데', sport: '야구 · KBO', color: '#15345f', source: 'https://www.koreabaseball.com/Schedule/Schedule.aspx'},
-  {id: 'hle', name: 'HLE', short: 'HLE', sport: 'LoL · LCK', color: '#eb9555', source: 'https://lolesports.com/ko-KR/'},
-  {id: 'blg', name: 'BLG', short: 'BLG', sport: 'LoL · LPL', color: '#62bbd1', source: 'https://lolesports.com/ko-KR/'},
-  {id: 'ns', name: '농심 레드포스', short: '농심', sport: '발로란트 · VCT', color: '#c76b73', source: 'https://www.vlr.gg/team/11060/nongshim-redforce'},
-  {id: 'f1', name: 'Formula 1', short: 'F1', sport: '모터스포츠', color: '#7f77c5', source: 'https://www.formula1.com/en/racing/2026'},
+  {id: 'daegu', name: '대구 FC', short: '대구', sport: '축구 · K리그', color: '#58a8db', feed: 'daegu', alias: /대구|daegu/i, source: 'https://www.kleague.com/schedule.do?leagueId=2'},
+  {id: 'barca', name: 'FC 바르셀로나', short: '바르사', sport: '축구 · 라리가 / UCL', color: '#aa508d', feed: 'barca', alias: /바르셀로나|barcelona/i, source: 'https://www.fcbarcelona.com/en/futbol/primer-equipo/calendario'},
+  {id: 'lotte', name: '롯데 자이언츠', short: '롯데', sport: '야구 · KBO', color: '#15345f', feed: 'lotte', alias: /롯데|lotte/i, source: 'https://www.koreabaseball.com/Schedule/Schedule.aspx'},
+  {id: 'krx', name: 'KRX', short: 'KRX', sport: 'LoL · LCK', color: '#2563eb', feed: 'lol', alias: /^KRX$|DRX/i, source: 'https://lolesports.com/ko-KR/'},
+  {id: 'blg', name: 'BLG', short: 'BLG', sport: 'LoL · LPL', color: '#62bbd1', feed: 'lol', alias: /^BLG$|Bilibili/i, source: 'https://lolesports.com/ko-KR/'},
+  {id: 'ns', name: '농심 레드포스', short: '농심', sport: '발로란트 · VCT', color: '#c76b73', feed: 'vlr', alias: /농심|Nongshim/i, source: 'https://www.vlr.gg/team/11060/nongshim-redforce'},
+  {id: 'f1', name: 'Formula 1', short: 'F1', sport: '모터스포츠', color: '#7f77c5', feed: 'f1', source: 'https://www.formula1.com/en/racing/2026'},
 ];
 const teamOf = id => teams.find(t => t.id === id);
 const teamLogo = id => `/logos/${id}.${id === 'f1' ? 'svg' : 'png'}`;
-// Names the sources use for "our" team inside a match, to find which side we are.
-const OWN_ALIASES = {lotte: /롯데|lotte/i, daegu: /대구|daegu/i, barca: /바르셀로나|barcelona/i, hle: /^HLE$|Hanwha Life/i, blg: /^BLG$|Bilibili/i, ns: /농심|Nongshim/i};
+// Everything below is derived from `teams`, so adding/removing a team needs no other change here.
+const sourceOf = id => teamOf(id)?.feed;                        // team → its data feed
+const SOURCES = [...new Set(teams.map(t => t.feed))];           // distinct feeds to load for a month
+const isEsportsTeam = t => t.feed === 'lol' || t.feed === 'vlr';
+// Football/baseball teams have an off-season (judged from the schedule); esports/F1 do not.
+const SEASON_TEAMS = teams.filter(t => !isEsportsTeam(t) && t.id !== 'f1').map(t => t.id);
+// Which side of a match is "our" team, from the source's participant names.
+const OWN_ALIASES = Object.fromEntries(teams.filter(t => t.alias).map(t => [t.id, t.alias]));
 const ownIndex = e => (e.participants || []).findIndex(p => OWN_ALIASES[e.team]?.test(p.name));
 const OFF_STATUSES = ['취소', '연기'];
 const DONE_OR_OFF = ['종료', '취소', '연기'];
@@ -95,7 +107,7 @@ function matchup(e) {
   }
   const sc = String(e.score || '').match(SCORE), mine = ownIndex(e);
   const rows = e.participants.map((p, i) => {
-    const logo = ['hle', 'blg'].includes(e.team) && LOL_LOGOS[p.name] ? LOL_LOGOS[p.name] : logoURL(p.logo);
+    const logo = teamOf(e.team)?.feed === 'lol' && LOL_LOGOS[p.name] ? LOL_LOGOS[p.name] : logoURL(p.logo);
     const own = sc ? Number(sc[i + 1]) : null, other = sc ? Number(sc[2 - i]) : null;
     const name = p.name === 'Nongshim RedForce' ? '농심 레드포스' : p.name;
     return html`<span class="match-team${sc && own > other ? ' is-winner' : ''}">${logo ? html`<img class="opponent-logo" src="${logo}" alt="" loading="lazy" referrerpolicy="no-referrer">` : raw('<span class="logo-blank" aria-hidden="true"></span>')}<span class="team-label">${koText(name)}</span>${sc ? html`<span class="team-score">${own}</span>` : raw('<span></span>')}<span class="row-result">${i === mine ? matchResult(e) : ''}</span></span>`;
@@ -236,8 +248,6 @@ function positionAgenda(agenda, list, key) {
 }
 
 // 일정 연결 상태
-const SOURCES = ['daegu', 'barca', 'lotte', 'lol', 'vlr', 'f1'];
-const sourceOf = team => team === 'hle' || team === 'blg' ? 'lol' : team === 'ns' ? 'vlr' : team;
 function renderStatus() {
   $('source-list').innerHTML = html`${teams.map(t => {
     const r = statuses.get(sourceOf(t.id));

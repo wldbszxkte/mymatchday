@@ -5,7 +5,7 @@
 let recordTeam = 'lotte', recordScope = 0;
 const recordData = new Map(), recordPending = new Map(), recordErrors = new Map();
 const RECORDS_CACHE = 'matchday-records-progress-';
-const SEASON_TEAMS = ['lotte', 'daegu', 'barca']; // football and baseball: season end is judged from the schedule
+// SEASON_TEAMS is derived from the team list in app.js (football/baseball teams that have an off-season).
 
 function selectRecordTeam(team) {
   recordTeam = team;

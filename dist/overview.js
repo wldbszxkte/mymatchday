@@ -10,7 +10,7 @@ async function loadOverview(force = false) {
   const refresh = () => { if (view === 'overview') renderOverview(); };
   await Promise.all(teams.map(t => Promise.resolve(loadRecords(t.id, force)).catch(() => {}).then(refresh)));
   // Next match outside the current month: look three months ahead, only for teams that need it.
-  await Promise.all(teams.filter(t => !nextMatch(t.id) && !['hle', 'blg', 'ns'].includes(t.id)).map(t => Promise.resolve(loadTeamSchedule(t.id)).catch(() => {})));
+  await Promise.all(teams.filter(t => !nextMatch(t.id) && !isEsportsTeam(t)).map(t => Promise.resolve(loadTeamSchedule(t.id)).catch(() => {})));
   overviewLoading = false;
   refresh();
 }
