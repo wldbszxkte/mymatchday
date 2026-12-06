@@ -60,6 +60,7 @@ function renderRecords() {
   const c = data.competitions[recordScope] || data.competitions[0];
   renderRecordStatus(data);
   if (c.mode === 'progress') renderProgress(c, teamOf(recordTeam));
+  else if (c.mode === 'placement') renderPlacement(data, c, teamOf(recordTeam));
   else renderStandings(data, c, teamOf(recordTeam));
   fitLoadedLogos($('record-body'));
 }
@@ -78,6 +79,13 @@ function renderStandings(data, c, t) {
   ];
   const pointsColumn = f1 || ns || ['daegu', 'barca'].includes(t.id);
   $('record-body').innerHTML = html`<div class="record-summary"><div class="record-context"><div class="record-identity"><img src="${teamLogo(t.id)}" alt=""><div><h3>${t.name}</h3></div></div><label><select id="record-league" aria-label="기록 기준 대회">${data.competitions.map((x, i) => html`<option value="${i}" ${i === recordScope ? 'selected' : ''}>${koText(x.name)}</option>`)}</select></label></div>${off ? html`<p class="season-over">${off} 시즌 종료</p>` : ''}<div class="record-stats">${stats.map(([label, big, note]) => html`<div class="record-stat"><small>${label}</small><strong>${big}</strong><p>${note}</p></div>`)}</div></div><div class="record-columns"><section class="record-panel"><h3>${f1 ? '시즌 순위' : '대회 순위'}</h3><table class="record-table"><thead><tr><th>순위</th><th>${f1 ? '이름' : '팀'}</th><th>${pointsColumn ? '포인트' : '전적'}</th></tr></thead><tbody>${rows}</tbody></table></section><section class="record-panel"><h3>${f1 ? '시즌 기록 안내' : '최근 5경기 · 선택 대회'}</h3>${f1 ? raw('<p>드라이버·팀 순위는 위에서 전환할 수 있어요. 승패 대신 누적 포인트를 표시합니다.</p>') : recent.length ? recent : raw('<p>이 대회의 완료 경기 결과가 아직 없어요.</p>')}${c.note ? html`<p>${c.note}</p>` : ''}<p><a href="${safeUrl(c.source)}" target="_blank" rel="noopener noreferrer">기록 출처</a></p></section></div>`;
+  $('record-league').onchange = e => { recordScope = Number(e.target.value); renderRecords(); };
+}
+
+// Placement view (VALORANT): final placement per event, latest first; earlier events in the dropdown.
+// VLR gives only the team's own placement (no peer table), so we show the placement text, not a league table.
+function renderPlacement(data, c, t) {
+  $('record-body').innerHTML = html`<div class="record-summary"><div class="record-context"><div class="record-identity"><img src="${teamLogo(t.id)}" alt=""><div><h3>${t.name}</h3></div></div><label><select id="record-league" aria-label="기록 기준 대회">${data.competitions.map((x, i) => html`<option value="${i}" ${i === recordScope ? 'selected' : ''}>${koText(x.name)}</option>`)}</select></label></div><div class="record-stats"><div class="record-stat"><small>${c.rankLabel}</small><strong>${c.placement}</strong><p>${koText(c.name)}</p></div></div><p class="record-source"><a href="${safeUrl(c.source)}" target="_blank" rel="noopener noreferrer">기록 출처</a></p></div>`;
   $('record-league').onchange = e => { recordScope = Number(e.target.value); renderRecords(); };
 }
 

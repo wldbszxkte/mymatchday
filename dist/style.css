@@ -244,6 +244,7 @@ main { padding: 12px 0 calc(32px + env(safe-area-inset-bottom)); max-width: 1400
 .recent-score { font-size: 16px; font-weight: 700; white-space: nowrap; display: flex; align-items: center; gap: 6px; }
 .recent-score .match-result { margin-left: 2px; }
 .record-note { font-size: 13px; color: var(--faint); margin: 14px var(--gutter) 0; line-height: 1.6; }
+.record-source { font-size: 13px; margin-top: 14px; }
 .record-panel .record-note { margin: 8px 0 6px; }
 .team-schedule-panel { padding: 14px 0 0; }
 .team-schedule-panel > h3 { font-size: 15px; font-weight: 800; padding: 0 var(--gutter); }

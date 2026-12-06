@@ -10,7 +10,8 @@ const KO_PHRASES = [
   ['Club Friendly', '친선경기'], ['Friendly', '친선경기'], ['Joan Gamper Trophy', '감페르 트로피'],
   // Esports
   ['Esports World Cup', 'e스포츠 월드컵'], ['First Stand', '퍼스트 스탠드'], ['KeSPA Cup', 'KeSPA컵'],
-  ['Valorant Champions', '발로란트 챔피언스'], ['VALORANT', '발로란트'], [/\bChampions (\d{4})\b/g, '챔피언스 $1'],
+  ['Valorant Champions', '발로란트 챔피언스'], ['Valorant Masters', '발로란트 마스터스'], ['VALORANT', '발로란트'], [/\bChampions (\d{4})\b/g, '챔피언스 $1'],
+  ['Pacific', '퍼시픽'], ['Kickoff', '킥오프'], ['Qualifier', '예선'], ['Ascension', '어센션'], ['Santiago', '산티아고'], ['Stage', '스테이지'], ['Korea', '한국'],
   ['Lower Round', '패자조 라운드'], ['Upper Round', '승자조 라운드'], ['Lower Final', '패자조 결승'], ['Upper Final', '승자조 결승'], ['Grand Final', '결승'],
   // Formula 1 Grand Prix
   ['Abu Dhabi Grand Prix', '아부다비 그랑프리'], ['Australian Grand Prix', '호주 그랑프리'], ['Austrian Grand Prix', '오스트리아 그랑프리'],
