@@ -46,7 +46,7 @@ function overviewCells(t) {
     const so = c.seasonOver;
     return [koText(c.name), html`<strong>${so ? so.final || so.reason : koText(c.stage || '')}</strong>`, c.record || '', formChips(c.recent), so ? muted(so.year + ' 시즌 종료') : nextText(t.id, c)];
   }
-  if (c.mode === 'placement') return [koText(c.name), html`<strong>${c.placement}</strong>`, '', '', nextText(t.id, c)];
+  if (c.mode === 'placement') return [koText(c.name), html`<strong>${c.placement}</strong>`, '', formChips(c.recent), nextText(t.id, c)];
   const off = recordOffSeason(t.id, c, false);
   return [koText(c.name), html`<strong>${c.own?.rank ? (off ? '최종 ' : '') + c.own.rank + '위' : '—'}</strong>`, c.record || '', formChips(c.recent), off ? muted(off + ' 시즌 종료') : nextText(t.id, c)];
 }

@@ -6,7 +6,7 @@
 const KO_PHRASES = [
   // Football competitions
   ['UEFA Champions League', '챔피언스리그'], ['Champions League', '챔피언스리그'], ['La Liga', '라리가'], ['LaLiga', '라리가'],
-  ['Copa del Rey', '코파 델 레이'], ['Supercopa de España', '수페르코파'], ['Supercopa', '수페르코파'],
+  ['Copa del Rey', '코파 델 레이'], ['Copa Del Rey', '코파 델 레이'], ['Supercopa de España', '수페르코파'], ['Supercopa', '수페르코파'],
   ['Club Friendly', '친선경기'], ['Friendly', '친선경기'], ['Joan Gamper Trophy', '감페르 트로피'],
   // Esports
   ['Esports World Cup', 'e스포츠 월드컵'], ['First Stand', '퍼스트 스탠드'], ['KeSPA Cup', 'KeSPA컵'],

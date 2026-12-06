@@ -82,10 +82,15 @@ function fitLogo(img) {
 const LOGO_SELECTOR = '.opponent-logo,.team-sigil img,.record-identity img';
 document.addEventListener('load', ev => { const img = ev.target; if (img instanceof HTMLImageElement && img.matches(LOGO_SELECTOR)) fitLogo(img); }, true);
 function fitLoadedLogos(root = document) { root.querySelectorAll(LOGO_SELECTOR).forEach(img => { if (img.complete) fitLogo(img); }); }
-// Hide opponent logos that fail to load (VLR's Nongshim logo falls back to ours).
+// Replace opponent logos that fail to load with the blank placeholder (VLR's Nongshim logo falls back to ours).
+// Must keep a node in the logo grid cell — display:none would shift the name label into the 34px logo column.
 function hideBrokenLogos(root) {
   root.querySelectorAll('.opponent-logo').forEach(img => img.addEventListener('error', () => {
-    if (img.src.includes('6399bb707aacb.png')) img.src = teamLogo('ns'); else img.style.display = 'none';
+    if (img.src.includes('6399bb707aacb.png')) { img.src = teamLogo('ns'); return; }
+    const blank = document.createElement('span');
+    blank.className = 'logo-blank';
+    blank.setAttribute('aria-hidden', 'true');
+    img.replaceWith(blank);
   }, {once: true}));
 }
 
